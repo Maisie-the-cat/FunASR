@@ -8,6 +8,13 @@ def get_parser():
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
+        "--dims",
+        "-d",
+        default=80,
+        type=int,
+        help="feature dims",
+    )
+    parser.add_argument(
         "--cmvn-dir",
         "-c",
         default=False,
@@ -39,8 +46,8 @@ def main():
     parser = get_parser()
     args = parser.parse_args()
 
-    total_means = 0.0
-    total_vars = 0.0
+    total_means = np.zeros(args.dims)
+    total_vars = np.zeros(args.dims)
     total_frames = 0
 
     cmvn_file = args.output_dir + "/cmvn.json"
