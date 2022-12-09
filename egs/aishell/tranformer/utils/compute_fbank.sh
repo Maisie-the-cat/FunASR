@@ -6,7 +6,7 @@ nj=32
 cmd=./utils/run.pl
 
 # feature configuration
-feat_dims=80
+feats_dim=80
 sample_frequency=16000
 speed_perturb="1.0"
 
@@ -29,7 +29,7 @@ mkdir -p ${logdir}
 
 $cmd JOB=1:$nj $logdir/make_fbank.JOB.log \
     python utils/compute_fbank.py -w $data/split${nj}/JOB/wav.scp -t $data/split${nj}/JOB/text \
-        -d $feat_dims -s $sample_frequency -p ${speed_perturb} -a JOB -o ${fbankdir} \
+        -d $feats_dim -s $sample_frequency -p ${speed_perturb} -a JOB -o ${fbankdir} \
         || exit 1;
 
 for n in $(seq $nj); do
