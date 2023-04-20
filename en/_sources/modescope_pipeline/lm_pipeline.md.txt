@@ -1,4 +1,4 @@
-# Speech Recognition
+# Language Models
 
 ## Inference with pipeline
 ### Quick start
