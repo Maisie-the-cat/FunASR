@@ -31,7 +31,7 @@ stage=-1
 stop_stage=-1
 
 # exp tag
-tag="exp_fix"
+tag="exp1"
 
 . local/parse_options.sh || exit 1;
 
