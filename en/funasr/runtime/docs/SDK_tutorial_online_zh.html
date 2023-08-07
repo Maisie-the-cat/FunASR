@@ -128,7 +128,7 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <p>(简体中文|<a class="reference external" href="./SDK_tutorial_online">English</a>)</p>
+  <p>(简体中文|<a class="reference internal" href="SDK_tutorial_online.html"><span class="doc">English</span></a>)</p>
 <div class="section" id="funasr">
 <h1>FunASR实时语音转写便捷部署教程<a class="headerlink" href="#funasr" title="Permalink to this headline"></a></h1>
 <p>FunASR提供可便捷本地或者云端服务器部署的实时语音转写服务，内核为FunASR已开源runtime-SDK。
@@ -148,14 +148,14 @@
 <h2>快速上手<a class="headerlink" href="#id2" title="Permalink to this headline"></a></h2>
 <div class="section" id="id3">
 <h3>服务端启动<a class="headerlink" href="#id3" title="Permalink to this headline"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">注意</span></code>：一键部署工具，过程分为：安装docker、下载docker镜像、启动服务。如果用户希望直接从FunASR docker镜像启动，可以参考开发指南（<a class="reference external" href="./SDK_advanced_guide_online_zh">点击此处</a>）</p>
+<p><code class="docutils literal notranslate"><span class="pre">注意</span></code>：一键部署工具，过程分为：安装docker、下载docker镜像、启动服务。如果用户希望直接从FunASR docker镜像启动，可以参考开发指南（<a class="reference internal" href="SDK_advanced_guide_online_zh.html"><span class="doc">点击此处</span></a>）</p>
 <p>下载部署工具<code class="docutils literal notranslate"><span class="pre">funasr-runtime-deploy-online-cpu-zh.sh</span></code></p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>curl -O https://raw.githubusercontent.com/alibaba-damo-academy/FunASR/main/funasr/runtime/deploy_tools/funasr-runtime-deploy-online-cpu-zh.sh<span class="p">;</span>
 <span class="c1"># 如遇到网络问题，中国大陆用户，可以使用下面的命令：</span>
 <span class="c1"># curl -O https://isv-data.oss-cn-hangzhou.aliyuncs.com/ics/MaaS/ASR/shell/funasr-runtime-deploy-online-cpu-zh.sh;</span>
 </pre></div>
 </div>
-<p>执行部署工具，在提示处输入回车键即可完成服务端安装与部署。目前便捷部署工具暂时仅支持Linux环境，其他环境部署参考开发指南（<a class="reference external" href="./SDK_advanced_guide_online_zh">点击此处</a>）</p>
+<p>执行部署工具，在提示处输入回车键即可完成服务端安装与部署。目前便捷部署工具暂时仅支持Linux环境，其他环境部署参考开发指南（<a class="reference internal" href="SDK_advanced_guide_online_zh.html"><span class="doc">点击此处</span></a>）</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sudo bash funasr-runtime-deploy-online-cpu-zh.sh install --workspace ./funasr-runtime-resources
 </pre></div>
 </div>
@@ -236,6 +236,13 @@
 </pre></div>
 </div>
 </div>
+<div class="section" id="ssl">
+<h3>设置SSL<a class="headerlink" href="#ssl" title="Permalink to this headline"></a></h3>
+<p>默认开启SSL校验，如果需要关闭，可以在启动时设置</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sudo bash funasr-runtime-deploy-online-cpu-zh.sh start --ssl <span class="m">0</span>
+</pre></div>
+</div>
+</div>
 <div class="section" id="id8">
 <h3>关闭FunASR服务<a class="headerlink" href="#id8" title="Permalink to this headline"></a></h3>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sudo bash funasr-runtime-deploy-online-cpu-zh.sh stop
@@ -282,42 +289,7 @@ sudo bash funasr-runtime-deploy-online-cpu-zh.sh update --workspace ./funasr-run
 </div>
 </div>
 <div class="section" id="id13">
-<h2>服务端启动过程配置详解<a class="headerlink" href="#id13" title="Permalink to this headline"></a></h2>
-<div class="section" id="funasr-docker">
-<h3>选择FunASR Docker镜像<a class="headerlink" href="#funasr-docker" title="Permalink to this headline"></a></h3>
-<p>推荐选择1)使用我们的最新发布版镜像，也可选择历史版本。</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[1/5]
-  Getting the list of docker images, please wait a few seconds.
-    [DONE]
-
-  Please choose the Docker image.
-    1) registry.cn-hangzhou.aliyuncs.com/funasr_repo/funasr:funasr-runtime-sdk-cpu-0.1.0
-  Enter your choice, default(1):
-  You have chosen the Docker image: registry.cn-hangzhou.aliyuncs.com/funasr_repo/funasr:funasr-runtime-sdk-cpu-0.1.0
-</pre></div>
-</div>
-</div>
-<div class="section" id="id14">
-<h3>设置宿主机提供给FunASR的端口<a class="headerlink" href="#id14" title="Permalink to this headline"></a></h3>
-<p>设置提供给Docker的宿主机端口，默认为10095。请保证此端口可用。</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[2/5]
-  Please input the opened port in the host used for FunASR server.
-  Setting the opened host port [1-65535], default(10095):
-  The port of the host is 10095
-  The port in Docker for FunASR server is 10095
-</pre></div>
-</div>
-</div>
-<div class="section" id="ssl">
-<h3>设置SSL<a class="headerlink" href="#ssl" title="Permalink to this headline"></a></h3>
-<p>默认开启SSL校验，如果需要关闭，可以在启动时设置</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>sudo bash funasr-runtime-deploy-online-cpu-zh.sh start --ssl <span class="m">0</span>
-</pre></div>
-</div>
-</div>
-</div>
-<div class="section" id="id15">
-<h2>联系我们<a class="headerlink" href="#id15" title="Permalink to this headline"></a></h2>
+<h2>联系我们<a class="headerlink" href="#id13" title="Permalink to this headline"></a></h2>
 <p>在您使用过程中，如果遇到问题，欢迎加入用户群进行反馈</p>
 <table border="1" class="docutils">
 <thead>
