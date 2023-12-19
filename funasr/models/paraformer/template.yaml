@@ -1,6 +1,10 @@
 # This is an example that demonstrates how to configure a model file.
 # You can modify the configuration according to your own requirements.
 
+# to print the register_table:
+# from funasr.utils.register import registry_tables
+# registry_tables.print()
+
 # network architecture
 #model: funasr.models.paraformer.model:Paraformer
 model: Paraformer
@@ -117,7 +121,6 @@ tokenizer_conf:
   split_with_space: true
 
 
-input_size: 560
 ctc_conf:
     dropout_rate: 0.0
     ctc_type: builtin
