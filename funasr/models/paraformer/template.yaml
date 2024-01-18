@@ -6,7 +6,6 @@
 # tables.print()
 
 # network architecture
-#model: funasr.models.paraformer.model:Paraformer
 model: Paraformer
 model_conf:
     ctc_weight: 0.0
@@ -87,13 +86,6 @@ train_conf:
   accum_grad: 1
   grad_clip: 5
   max_epoch: 150
-  val_scheduler_criterion:
-      - valid
-      - acc
-  best_model_criterion:
-  -   - valid
-      - acc
-      - max
   keep_nbest_models: 10
   avg_nbest_model: 5
   log_interval: 50
