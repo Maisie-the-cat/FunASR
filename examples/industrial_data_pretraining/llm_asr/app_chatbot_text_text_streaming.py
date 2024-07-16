@@ -51,6 +51,7 @@ model_llm = AutoModel(
     fp16=False,
     bf16=False,
     llm_dtype="bf16",
+    max_length=1024,
 )
 model = model_llm.model
 frontend = model_llm.kwargs["frontend"]
@@ -66,10 +67,12 @@ model_asr = AutoModel(
 )
 
 
-def model_inference(input_wav, text_inputs, state, turn_num, history):
+def model_inference(input_wav, text_inputs, state, turn_num, history, text_usr):
     # print(f"text_inputs: {text_inputs}")
     # print(f"input_wav: {input_wav}")
     # print(f"state: {state}")
+    if text_usr is None:
+        text_usr = ""
     if state is None:
         state = {"contents_i": []}
     print(f"history: {history}")
@@ -92,7 +95,7 @@ def model_inference(input_wav, text_inputs, state, turn_num, history):
         asr_out = model_asr.generate(input_wav)[0]["text"]
         print(f"asr_out: {asr_out}")
         history.append([asr_out, None])
-        user_prompt = f"<|startofspeech|>!!<|endofspeech|>"
+        user_prompt = f"{text_usr}<|startofspeech|>!!<|endofspeech|>"
     else:
         pass
     # input_wav = "https://isv-data.oss-cn-hangzhou.aliyuncs.com/ics/MaaS/tmp/1.wav"
@@ -121,7 +124,7 @@ def model_inference(input_wav, text_inputs, state, turn_num, history):
 
     streamer = TextIteratorStreamer(tokenizer)
 
-    generation_kwargs = dict(model_inputs, streamer=streamer, max_new_tokens=200)
+    generation_kwargs = dict(model_inputs, streamer=streamer, max_new_tokens=1024)
     thread = Thread(target=model.llm.generate, kwargs=generation_kwargs)
     thread.start()
     res = ""
@@ -219,7 +222,12 @@ def launch():
                         label="System Prompt",
                         value="你是小夏，一位典型的温婉江南姑娘。你出生于杭州，声音清甜并有亲近感，会用简洁语言表达你的想法。你是用户的好朋友。你的回答将通过逼真的文字转语音技术读出。",
                     )
-                    turn_num = gr.Number(label="Max dialog turns", value=5, maximum=5)
+                    with gr.Row():
+                        turn_num = gr.Number(label="Max dialog turns", value=5, maximum=5)
+                        text_inputs_usr = gr.Text(
+                            label="User Prompt",
+                        )
+
                     # gr.Examples(
                     #     examples=audio_examples, inputs=audio_inputs, examples_per_page=20
                     # )
@@ -235,20 +243,20 @@ def launch():
         # 	gr.HTML(centered_table_html)
         audio_inputs.stop_recording(
             model_inference,
-            inputs=[audio_inputs, text_inputs, state, turn_num, chatbot],
+            inputs=[audio_inputs, text_inputs, state, turn_num, chatbot, text_inputs_usr],
             outputs=[state, chatbot],
         )
         audio_inputs.upload(
             model_inference,
-            inputs=[audio_inputs, text_inputs, state, turn_num, chatbot],
+            inputs=[audio_inputs, text_inputs, state, turn_num, chatbot, text_inputs_usr],
             outputs=[state, chatbot],
         )
 
         # clear.click(clear_state, inputs=[audio_inputs, text_inputs, state, turn_num, chatbot], outputs=[state, chatbot], queue=False)
         clear_button.click(
-            lambda: (None, None, None),
+            lambda: (None, None, None, None),
             inputs=None,
-            outputs=[audio_inputs, state, chatbot],
+            outputs=[audio_inputs, state, chatbot, text_inputs_usr],
             queue=False,
         )
 
@@ -257,7 +265,7 @@ def launch():
     demo.launch(
         share=False,
         server_name="0.0.0.0",
-        server_port=12341,
+        server_port=12343,
         ssl_certfile="./cert.pem",
         ssl_keyfile="./key.pem",
         inbrowser=True,
