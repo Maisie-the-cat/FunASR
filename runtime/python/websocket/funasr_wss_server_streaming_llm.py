@@ -307,8 +307,8 @@ async def streaming_transcribe(websocket, audio_in, his_state=None, asr_prompt=N
 
     if asr_text_len > UNFIX_LEN and audio_seconds > MIN_LEN_SEC_AUDIO_FIX and not is_asr_repetition:
         pre_previous_asr_text = previous_asr_text
-        previous_asr_text = tokenizer.decode(tokenizer.encode(onscreen_asr_res)[:-UNFIX_LEN])
-        if len(previous_asr_text) < len(pre_previous_asr_text):
+        previous_asr_text = tokenizer.decode(tokenizer.encode(onscreen_asr_res)[:-UNFIX_LEN]).replace("�", "")
+        if len(previous_asr_text) <= len(pre_previous_asr_text):
             previous_asr_text = pre_previous_asr_text
     elif is_asr_repetition:
         pass
@@ -316,8 +316,8 @@ async def streaming_transcribe(websocket, audio_in, his_state=None, asr_prompt=N
         previous_asr_text = ""
     if s2tt_text_len > UNFIX_LEN and audio_seconds > MIN_LEN_SEC_AUDIO_FIX and not is_s2tt_repetition:
         pre_previous_s2tt_text = previous_s2tt_text
-        previous_s2tt_text = tokenizer.decode(tokenizer.encode(onscreen_s2tt_res)[:-UNFIX_LEN])
-        if len(previous_s2tt_text) < len(pre_previous_s2tt_text):
+        previous_s2tt_text = tokenizer.decode(tokenizer.encode(onscreen_s2tt_res)[:-UNFIX_LEN]).replace("�", "")
+        if len(previous_s2tt_text) <= len(pre_previous_s2tt_text):
             previous_s2tt_text = pre_previous_s2tt_text
     elif is_s2tt_repetition:
         pass
