@@ -10,6 +10,7 @@ import ssl
 import nls
 from collections import deque
 import threading
+from datetime import datetime
 
 
 class NlsTtsSynthesizer:
@@ -48,6 +49,7 @@ class NlsTtsSynthesizer:
         )
 
     def on_data(self, data, *args):
+        print(f"on_data: {datetime.now()}, len: {len(data)}")
         self.count += len(data)
         self.tts_fifo.append(data)
         # with open('tts_server.pcm', 'ab') as file:
@@ -262,6 +264,7 @@ async def model_inference(
     history=None,
     text_usr="",
 ):
+    print(f"model_inference: {datetime.now()}")
     fifo_queue = deque()
     synthesizer = NlsTtsSynthesizer(
         websocket=websocket, tts_fifo=fifo_queue, token=appkey_token, appkey=appkey
@@ -302,11 +305,12 @@ async def model_inference(
         )
         contents_i = [{"role": "system", "content": system_prompt}] + contents_i[3:]
 
-    # print(f"contents_i: {contents_i}")
+    print(f"contents_i: {len(contents_i)}")
 
     inputs_embeds, contents, batch, source_ids, meta_data = model.inference_prepare(
         [contents_i], None, "test_demo", tokenizer, frontend, device=device
     )
+    print(f"speech_encoder: {datetime.now()}")
     model_inputs = {}
     model_inputs["inputs_embeds"] = inputs_embeds
 
@@ -324,7 +328,7 @@ async def model_inference(
     for new_text in streamer:
         end_llm = time.time()
         print(
-            f"generated new text： {new_text}, time_fr_receive: {end_llm - beg0:.2f}, time_llm_decode: {end_llm - beg_llm:.2f}"
+            f"{datetime.now()}, generated new text： {new_text}, time_fr_receive: {end_llm - beg0:.2f}, time_llm_decode: {end_llm - beg_llm:.2f}"
         )
         if len(new_text) > 0:
             new_text = new_text.replace("<|im_end|>", "")
@@ -403,9 +407,11 @@ async def ws_serve(websocket, path):
     websocket.mode = "2pass"
     websocket.llm_state = None
     print("new user connected", flush=True)
+    print(f"connected time: {datetime.now()}")
 
     try:
         async for message in websocket:
+            print(f"reci time: {datetime.now()}")
             if isinstance(message, str):
                 messagejson = json.loads(message)
 
