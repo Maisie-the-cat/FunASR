@@ -76,6 +76,7 @@ audio_encoder_dir = snapshot_download("iic/SenseVoice", cache_dir=None, revision
 # audio_encoder_dir = "/nfs/yangyexin.yyx/init_model/iic/SenseVoiceModelscope_0712"
 device = "cuda:0"
 all_file_paths = [
+    # "/nfs/yangyexin.yyx/init_model/s2tt/qwen2_7b_mmt_v15_20240902",
     "FunAudioLLM/qwen2_7b_mmt_v15_20240902",
     "FunAudioLLM/qwen2_7b_mmt_v14_20240830",
     "FunAudioLLM/audiolm_v11_20240807",
@@ -275,6 +276,7 @@ async def streaming_transcribe(websocket, audio_in, is_vad_end=False, his_state=
                     "s2tt_text": return_s2tt_res,
                     "wav_name": websocket.wav_name,
                     "is_final": websocket.is_speaking,
+                    "is_sentence_end": False,
                 }
             )
             await websocket.send(message)
@@ -321,6 +323,7 @@ async def streaming_transcribe(websocket, audio_in, is_vad_end=False, his_state=
                         "s2tt_text": return_s2tt_res,
                         "wav_name": websocket.wav_name,
                         "is_final": websocket.is_speaking,
+                        "is_sentence_end": False,
                     }
                 )
                 await websocket.send(message)
@@ -330,6 +333,19 @@ async def streaming_transcribe(websocket, audio_in, is_vad_end=False, his_state=
             websocket.streaming_state["onscreen_s2tt_res"] = (
                 previous_vad_onscreen_s2tt_text + onscreen_s2tt_res
             )
+
+    if is_vad_end:
+        message = json.dumps(
+            {
+                "mode": "online",
+                "asr_text": return_asr_res,
+                "s2tt_text": return_s2tt_res,
+                "wav_name": websocket.wav_name,
+                "is_final": websocket.is_speaking,
+                "is_sentence_end": True,
+            }
+        )
+        await websocket.send(message)
 
     streaming_time_end = time.time()
     print(f"Streaming inference time: {streaming_time_end - streaming_time_beg}")
@@ -512,39 +528,9 @@ async def ws_serve(websocket, path):
                     speech_start = False
                     websocket.streaming_state["previous_asr_text"] = ""
                     websocket.streaming_state["previous_s2tt_text"] = ""
-                    now_onscreen_asr_res = websocket.streaming_state.get("onscreen_asr_res", "")
-                    now_onscreen_s2tt_res = websocket.streaming_state.get("onscreen_s2tt_res", "")
-                    if (
-                        len(tokenizer.encode(now_onscreen_asr_res.split("\n\n")[-1]))
-                        < MIN_LEN_PER_PARAGRAPH
-                        or len(tokenizer.encode(now_onscreen_s2tt_res.split("\n\n")[-1]))
-                        < MIN_LEN_PER_PARAGRAPH
-                    ):
-                        if (
-                            now_onscreen_asr_res.endswith(".")
-                            or now_onscreen_asr_res.endswith("?")
-                            or now_onscreen_asr_res.endswith("!")
-                        ):
-                            now_onscreen_asr_res += " "
-                        if (
-                            now_onscreen_s2tt_res.endswith(".")
-                            or now_onscreen_s2tt_res.endswith("?")
-                            or now_onscreen_s2tt_res.endswith("!")
-                        ):
-                            now_onscreen_s2tt_res += " "
-                        websocket.streaming_state["previous_vad_onscreen_asr_text"] = (
-                            now_onscreen_asr_res
-                        )
-                        websocket.streaming_state["previous_vad_onscreen_s2tt_text"] = (
-                            now_onscreen_s2tt_res
-                        )
-                    else:
-                        websocket.streaming_state["previous_vad_onscreen_asr_text"] = (
-                            now_onscreen_asr_res + "\n\n"
-                        )
-                        websocket.streaming_state["previous_vad_onscreen_s2tt_text"] = (
-                            now_onscreen_s2tt_res + "\n\n"
-                        )
+                    websocket.streaming_state["previous_vad_onscreen_asr_text"] = ""
+                    websocket.streaming_state["previous_vad_onscreen_s2tt_text"] = ""
+                    
                     if not websocket.is_speaking:
                         websocket.vad_pre_idx = 0
                         frames = []
