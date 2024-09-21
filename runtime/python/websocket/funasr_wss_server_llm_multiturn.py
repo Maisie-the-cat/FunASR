@@ -75,8 +75,8 @@ class NlsTtsSynthesizer:
     def on_close(self, *args):
         print("on_close: args=>{}".format(args))
 
-    def start(self):
-        self.sdk.startStreamInputTts()
+    def start(self, voice):
+        self.sdk.startStreamInputTts(voice=voice)
         self.started = True
 
     def send_text(self, text):
@@ -197,15 +197,24 @@ from modelscope.hub.snapshot_download import snapshot_download
 
 os.environ["MODELSCOPE_CACHE"] = "/mnt/workspace"
 llm_dir = snapshot_download("qwen/Qwen2-7B-Instruct", cache_dir=None, revision="master")
-audio_encoder_dir = snapshot_download("iic/SenseVoice", cache_dir=None, revision="master")
+# audio_encoder_dir = snapshot_download("iic/SenseVoice", cache_dir=None, revision="master")
+audio_encoder_dir = snapshot_download(
+    "FunAudioLLM/SenseVoiceSANM", cache_dir=None, revision="master"
+)
 
-# llm_dir = "/cpfs_speech/zhifu.gzf/init_model/qwen/Qwen2-7B-Instruct"
-# audio_encoder_dir = "/nfs/zhifu.gzf/init_model/SenseVoiceLargeModelscope"
+lora_dir = "FunAudioLLM/Speech2Text_Align_V2_0824_chat_balanced_SFT_lora_v1"
+lora_dir = snapshot_download(lora_dir, cache_dir=None, revision="master")
+
 
 device = "cuda:0"
 
 all_file_paths = [
+    "FunAudioLLM/Speech2Text_Align_V2_0824_chat_balanced",
+    "FunAudioLLM/Speech2text_Align_V2_0904_ASR",
     # "/nfs/zhifu.gzf/init_model/Speech2Text_Align_V0712_modelscope"
+    "FunAudioLLM/Speech2text_SFT_V2_0904_3",
+    # "FunAudioLLM/Speech2text_SFT_V2_0904_1",
+    "FunAudioLLM/Speech2text_Align_V2_0824",
     "FunAudioLLM/Speech2Text_Align_V0712",
     # "FunAudioLLM/Speech2Text_Align_V0718",
     # "FunAudioLLM/Speech2Text_Align_V0628",
@@ -215,6 +224,11 @@ llm_kwargs = {"num_beams": 1, "do_sample": False}
 
 ckpt_dir = all_file_paths[0]
 
+llm_conf = {"init_param_path": llm_dir}
+
+if lora_dir is not None:
+    llm_conf["lora_conf"] = {"init_param_path": f"{lora_dir}/lora-model.pt"}
+
 model_llm = AutoModel(
     model=ckpt_dir,
     device=device,
@@ -223,7 +237,7 @@ model_llm = AutoModel(
     llm_dtype="bf16",
     max_length=1024,
     llm_kwargs=llm_kwargs,
-    llm_conf={"init_param_path": llm_dir},
+    llm_conf=llm_conf,
     tokenizer_conf={"init_param_path": llm_dir},
     audio_encoder=audio_encoder_dir,
 )
@@ -270,7 +284,7 @@ async def model_inference(
     synthesizer = NlsTtsSynthesizer(
         websocket=websocket, tts_fifo=fifo_queue, token=appkey_token, appkey=appkey
     )
-    synthesizer.start()
+    synthesizer.start(voice="longxiaochun")
     beg0 = time.time()
     if his_state is None:
         his_state = model_dict
